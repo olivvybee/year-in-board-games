@@ -43,10 +43,11 @@ export const fetchPlays = async ({
   const response = await makeRequest<BGGPlaysResponse>(
     'plays',
     params,
-    ARRAY_PATHS
+    ARRAY_PATHS,
   );
 
-  if (!response) {
+  if (!response || !response.plays) {
+    console.log({ response });
     throw new Error('No data returned from BGG');
   }
 
@@ -62,10 +63,11 @@ export const fetchPlays = async ({
         ...params,
         page: page.toString(),
       },
-      ARRAY_PATHS
+      ARRAY_PATHS,
     );
 
-    if (!response) {
+    if (!pageResponse || !pageResponse.plays) {
+      console.log({ pageResponse });
       throw new Error(`BGG failed to return page ${page}`);
     }
 
@@ -73,7 +75,7 @@ export const fetchPlays = async ({
   }
 
   const playsWithNonZeroQuantity = plays.filter(
-    (play) => parseInt(play.quantity, 10) >= 1
+    (play) => parseInt(play.quantity, 10) >= 1,
   );
 
   const filteredPlays = includeExpansions
