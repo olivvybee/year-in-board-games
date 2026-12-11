@@ -12,7 +12,6 @@ import { Expander } from '../Expander';
 
 import styles from './Sidebar.module.css';
 import { useMediaQuery } from '@/utils/useMediaQuery';
-import Link from 'next/link';
 import { generateAltText } from './generateAltText';
 import { dataContext } from '@/context/DataContext';
 import { CropSelector } from '../CropSelector';
@@ -34,8 +33,6 @@ interface SidebarProps {
 export const Sidebar = ({ imageData }: SidebarProps) => {
   const { stats, username, year, month, sortBy, gamesToShow, setGamesToShow } =
     useContext(dataContext);
-
-  const isTouchDevice = useMediaQuery('(pointer: coarse)');
 
   const [copiedText, copyToClipboard] = useCopyToClipboard();
 
@@ -62,18 +59,6 @@ export const Sidebar = ({ imageData }: SidebarProps) => {
 
   return (
     <div className={styles.sidebar}>
-      <div className={styles.helpText}>
-        <p>
-          Use the {isSharingSupported ? 'buttons' : 'button'} below to share
-          your result, or {isTouchDevice ? 'tap and hold' : 'right click'} on
-          the image to copy or save it.
-        </p>
-        <p>
-          Want to change some of the options? <Link href="/">Go back</Link> and
-          generate another image.
-        </p>
-      </div>
-
       <div className={styles.shareSection}>
         {isSharingSupported && (
           <Button
@@ -95,14 +80,16 @@ export const Sidebar = ({ imageData }: SidebarProps) => {
 
       <div className={styles.spacer} />
 
-      <div className={styles.altTextTitleWrapper}>
-        <div className={styles.sectionTitle}>Suggested alt text</div>
-        <Button
-          icon={IoCopyOutline}
-          onClick={() => copyToClipboard(altText)}
-          small={true}>
-          {!!copiedText ? 'Copied' : 'Copy'}
-        </Button>
+      <div className={styles.sectionTitle}>
+        <div className={styles.altTextTitleWrapper}>
+          <span>Suggested alt text</span>
+          <Button
+            icon={IoCopyOutline}
+            onClick={() => copyToClipboard(altText)}
+            small={true}>
+            {!!copiedText ? 'Copied' : 'Copy'}
+          </Button>
+        </div>
       </div>
 
       <Expander
