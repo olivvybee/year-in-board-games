@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { GoatCounter } from '@/components/GoatCounter/GoatCounter';
 
 import './variables.css';
 import './fonts.css';
@@ -28,6 +30,10 @@ const RootLayout = ({ children }: RootLayoutProps) => {
           <div className={styles.spacer} />
           <Footer />
         </div>
+
+        <Suspense fallback={null}>
+          <GoatCounter />
+        </Suspense>
       </body>
     </html>
   );
