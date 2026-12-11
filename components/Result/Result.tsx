@@ -28,27 +28,14 @@ export const Result = () => {
     }
   }, [data]);
 
-  const showHoursWarning =
-    data.stats.minutesSpent > 0 &&
-    data.stats.playsWithoutDuration > data.stats.plays * 0.4;
-
   return (
-    <>
-      {showHoursWarning && (
-        <MessageBanner severity="warning" className={styles.banner}>
-          A large number of your plays don't have the duration saved. The number
-          of hours in your image will be inaccurate.
-        </MessageBanner>
-      )}
-
-      <div className={styles.wrapper}>
-        <img
-          ref={imageRef}
-          src={imageData || '/placeholder.jpg'}
-          className={styles.outputImage}
-        />
-        <Sidebar imageData={imageData} />
-      </div>
-    </>
+    <div className={styles.wrapper}>
+      <img
+        ref={imageRef}
+        src={imageData || '/placeholder.jpg'}
+        className={styles.outputImage}
+      />
+      <Sidebar imageData={imageData} />
+    </div>
   );
 };

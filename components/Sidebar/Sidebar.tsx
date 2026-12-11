@@ -2,7 +2,6 @@ import { useContext } from 'react';
 import { IoCopyOutline, IoSaveOutline, IoShareOutline } from 'react-icons/io5';
 import saveAs from 'file-saver';
 
-import { Stats } from '@/stats/types';
 import { useCopyToClipboard } from '@/utils/useCopyToClipboard';
 import { useNativeShare } from '@/utils/useNativeShare';
 import { createFileFromDataURL } from '@/utils/createFileFromDataUrl';
@@ -16,6 +15,8 @@ import { generateAltText } from './generateAltText';
 import { dataContext } from '@/context/DataContext';
 import { CropSelector } from '../CropSelector';
 import { Dropdown, Option } from '../Dropdown';
+import { ToggleSwitch } from '../ToggleSwitch/ToggleSwitch';
+import { MessageBanner } from '../MessageBanner';
 
 const FILENAME = 'year-in-review';
 
@@ -31,8 +32,19 @@ interface SidebarProps {
 }
 
 export const Sidebar = ({ imageData }: SidebarProps) => {
-  const { stats, username, year, month, sortBy, gamesToShow, setGamesToShow } =
-    useContext(dataContext);
+  const {
+    stats,
+    username,
+    year,
+    month,
+    sortBy,
+    gamesToShow,
+    setGamesToShow,
+    showHours,
+    setShowHours,
+    showPlayers,
+    setShowPlayers,
+  } = useContext(dataContext);
 
   const [copiedText, copyToClipboard] = useCopyToClipboard();
 
@@ -56,6 +68,11 @@ export const Sidebar = ({ imageData }: SidebarProps) => {
     setGamesToShow(parseInt(value));
 
   const altText = generateAltText({ stats, username, year, month, sortBy });
+
+  const showHoursWarning =
+    showHours &&
+    stats.minutesSpent > 0 &&
+    stats.playsWithoutDuration > stats.plays * 0.4;
 
   return (
     <div className={styles.sidebar}>
@@ -149,6 +166,28 @@ export const Sidebar = ({ imageData }: SidebarProps) => {
             options={GAME_COUNT_OPTIONS}
             value={gamesToShow.toString()}
             onChange={onGamesToShowChange}
+          />
+        </div>
+
+        <div className={styles.input}>
+          <ToggleSwitch
+            label="Show hours stat"
+            value={showHours}
+            onChange={setShowHours}
+          />
+          {showHoursWarning && (
+            <MessageBanner severity="warning" className={styles.banner}>
+              A large number of your plays don't have the duration saved. The
+              number of hours in your image will be inaccurate.
+            </MessageBanner>
+          )}
+        </div>
+
+        <div className={styles.input}>
+          <ToggleSwitch
+            label="Show players stat"
+            value={showPlayers}
+            onChange={setShowPlayers}
           />
         </div>
       </div>

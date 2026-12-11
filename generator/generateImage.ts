@@ -25,6 +25,8 @@ interface GenerateImageParams {
   sortBy: string;
   cropSettings?: CropSettings;
   gamesToShow: number;
+  showHours: boolean;
+  showPlayers: boolean;
 }
 
 export const generateImage = async ({
@@ -35,6 +37,8 @@ export const generateImage = async ({
   sortBy,
   cropSettings = {},
   gamesToShow,
+  showHours,
+  showPlayers,
 }: GenerateImageParams) => {
   const canvas = document.createElement('canvas');
 
@@ -77,14 +81,6 @@ export const generateImage = async ({
   ctx.fillStyle = 'black';
   ctx.globalAlpha = 0.5;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.fillStyle = 'white';
-  ctx.globalAlpha = 0.2;
-  ctx.fillRect(100, 475, 290, 290);
-  ctx.fillRect(470, 475, 290, 290);
-  ctx.fillRect(840, 475, 290, 290);
-  ctx.fillRect(1210, 475, 290, 290);
-
   ctx.globalAlpha = 1;
   ctx.fillStyle = 'white';
   ctx.textBaseline = 'top';
@@ -119,38 +115,7 @@ export const generateImage = async ({
   ctx.font = '65px Atkinson Hyperlegible';
   ctx.fillText(playsText, midpoint, 350);
 
-  const hours = Math.round(stats.minutesSpent / 60);
-  const usePlayerCount = stats.minutesSpent === 0;
-
-  ctx.font = '140px Atkinson Hyperlegible';
-  ctx.fillText(stats.gamesPlayed.toString(), 245, 530);
-  ctx.fillText(stats.newGames.toString(), 615, 530);
-  ctx.fillText(
-    usePlayerCount ? stats.players.toString() : hours.toString(),
-    985,
-    530,
-  );
-  ctx.fillText(stats.daysPlayed.toString(), 1355, 530);
-
-  ctx.font = '40px Atkinson Hyperlegible';
-  ctx.fillText(stats.gamesPlayed === 1 ? 'game' : 'games', 245, 670);
-  ctx.fillText(stats.newGames === 1 ? 'new game' : 'new games', 615, 670);
-  ctx.fillText(
-    usePlayerCount
-      ? stats.players === 1
-        ? 'other player'
-        : 'other players'
-      : hours === 1
-        ? 'hour'
-        : 'hours',
-    985,
-    670,
-  );
-  ctx.fillText(
-    stats.daysPlayed === 1 ? 'day played' : 'days played',
-    1355,
-    670,
-  );
+  drawStats(ctx, stats, showHours, showPlayers);
 
   ctx.font = '50px Atkinson Hyperlegible';
   ctx.fillText('Most played games', canvas.width / 2, 830);
@@ -193,9 +158,60 @@ export const generateImage = async ({
     10,
     canvas.height - 10,
   );
+  ctx.globalAlpha = 1;
 
   const imageData = canvas.toDataURL('image/png');
   return imageData;
+};
+
+const drawStats = (
+  ctx: CanvasRenderingContext2D,
+  stats: Stats,
+  showHours: boolean,
+  showPlayers: boolean,
+) => {
+  const hours = Math.round(stats.minutesSpent / 60);
+
+  const gamesName = stats.gamesPlayed === 1 ? 'game' : 'games';
+  const newGamesName = stats.newGames === 1 ? 'new game' : 'new games';
+  const daysName = stats.daysPlayed === 1 ? 'day played' : 'days played';
+  const hoursName = hours === 1 ? 'hour' : 'hours';
+  const playersName = stats.players === 1 ? 'other player' : 'other players';
+
+  const statsToShow = {
+    [gamesName]: stats.gamesPlayed,
+    [newGamesName]: stats.newGames,
+    [daysName]: stats.daysPlayed,
+    [hoursName]: showHours ? hours : undefined,
+    [playersName]: showPlayers ? stats.players : undefined,
+  };
+  const statsCount = Object.values(statsToShow).filter(
+    (stat) => stat !== undefined,
+  ).length;
+
+  const width = statsCount * BOX_ART_SIZE + (statsCount - 1) * GAME_SPACING_X;
+  const startX = 100 + (MAX_ROW_WIDTH - width) / 2;
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'white';
+
+  Object.entries(statsToShow)
+    .filter(([, value]) => value !== undefined)
+    .forEach(([name, value], i) => {
+      const x = startX + i * BOX_ART_SIZE + i * GAME_SPACING_X;
+
+      ctx.globalAlpha = 0.2;
+      ctx.fillRect(x, 475, BOX_ART_SIZE, BOX_ART_SIZE);
+      ctx.globalAlpha = 1;
+
+      const textX = x + BOX_ART_SIZE / 2;
+
+      ctx.font = '140px Atkinson Hyperlegible';
+      ctx.fillText(value?.toString() || '', textX, 518);
+
+      ctx.font = '40px Atkinson Hyperlegible';
+      ctx.fillText(name, textX, 658);
+    });
 };
 
 const drawRow = async (

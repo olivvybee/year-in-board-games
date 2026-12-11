@@ -17,11 +17,15 @@ export interface Data extends Params {
   stats: Stats;
   cropSettings?: CropSettings;
   gamesToShow: number;
+  showHours: boolean;
+  showPlayers: boolean;
 }
 
 export interface DataContext extends Data {
   setCropSettings: (settings: CropSettings) => void;
   setGamesToShow: (value: number) => void;
+  setShowHours: (show: boolean) => void;
+  setShowPlayers: (show: boolean) => void;
 }
 
 export const dataContext = createContext<DataContext>({
@@ -35,6 +39,10 @@ export const dataContext = createContext<DataContext>({
   setCropSettings: () => {},
   gamesToShow: 10,
   setGamesToShow: () => {},
+  showHours: true,
+  setShowHours: () => {},
+  showPlayers: false,
+  setShowPlayers: () => {},
 });
 
 interface DataContextProviderProps {
@@ -50,12 +58,22 @@ export const DataContextProvider = ({
 }: DataContextProviderProps) => {
   const [gamesToShow, setGamesToShow] = useLocalStorage<number>(
     'games-to-show',
-    10
+    10,
   );
 
   const [cropSettings, setCropSettings] = useLocalStorage<CropSettings>(
     'crop-settings',
-    {}
+    {},
+  );
+
+  const [showHours, setShowHours] = useLocalStorage<boolean>(
+    'show-hours',
+    true,
+  );
+
+  const [showPlayers, setShowPlayers] = useLocalStorage<boolean>(
+    'show-players',
+    true,
   );
 
   return (
@@ -67,6 +85,10 @@ export const DataContextProvider = ({
         setCropSettings,
         gamesToShow,
         setGamesToShow,
+        showHours,
+        setShowHours,
+        showPlayers,
+        setShowPlayers,
       }}>
       {children}
     </dataContext.Provider>
