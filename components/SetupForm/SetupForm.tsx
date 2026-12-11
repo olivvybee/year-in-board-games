@@ -1,16 +1,18 @@
 'use client';
+
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import classNames from 'classnames';
+import { IoHelpCircleOutline } from 'react-icons/io5';
+import { useLocalStorage } from 'usehooks-ts';
 
 import { getMonthName } from '@/utils/getMonthName';
 
 import { Dropdown, Option } from '../Dropdown';
 import { Button } from '../Button';
+import { Expander } from '../Expander';
 
 import styles from './SetupForm.module.css';
-import { Expander } from '../Expander';
-import { IoHelpCircleOutline } from 'react-icons/io5';
 
 export const SetupForm = () => {
   const router = useRouter();
@@ -20,7 +22,7 @@ export const SetupForm = () => {
   const thisMonth = now.getMonth();
   const defaultYear = thisMonth === 11 ? thisYear : thisYear - 1;
 
-  const [username, setUsername] = useState<string>('');
+  const [username, setUsername] = useLocalStorage<string>('username', '');
   const [year, setYear] = useState<string>(defaultYear.toString());
   const [month, setMonth] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('plays');
