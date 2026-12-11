@@ -246,11 +246,6 @@ const drawMostPlayed = async (
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'center';
 
-  ctx.fillStyle = 'white';
-  ctx.globalAlpha = 0.2;
-  ctx.fillRect(x, y, BOX_ART_SIZE, BOX_ART_SIZE);
-  ctx.globalAlpha = 1;
-
   if (game.image) {
     await drawImageFromDataUrl(ctx, game.image, x, y, BOX_ART_SIZE, cropMode);
   }
